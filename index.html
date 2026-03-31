@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flicker &amp; Frame — Independent Cinema, Galway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:   #0a0806;
+      --deep:    #120f0a;
+      --coal:    #1c1714;
+      --dim:     #2a2420;
+      --amber:   #e8a030;
+      --gold:    #f5c842;
+      --cream:   #f0e8d8;
+      --muted:   #9a8e80;
+      --red:     #c8382a;
+      --teal:    #2a8a7a;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans:  'Inter', system-ui, sans-serif;
+      --font-mono:  'Space Mono', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ─── FILM GRAIN OVERLAY ───────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.18;
+      animation: grain 0.15s steps(1) infinite;
+    }
+    @keyframes grain {
+      0%,100% { transform: translate(0,0); }
+      10%      { transform: translate(-2%,-3%); }
+      20%      { transform: translate(3%,1%); }
+      30%      { transform: translate(-1%,4%); }
+      40%      { transform: translate(4%,-1%); }
+      50%      { transform: translate(-3%,2%); }
+      60%      { transform: translate(1%,-4%); }
+      70%      { transform: translate(-4%,3%); }
+      80%      { transform: translate(2%,-2%); }
+      90%      { transform: translate(-2%,4%); }
+    }
+
+    /* ─── FILM STRIP SPROCKETS ─────────────────────────────── */
+    .sprocket-strip {
+      display: flex;
+      gap: 0;
+      overflow: hidden;
+      height: 28px;
+      background: var(--coal);
+      position: relative;
+    }
+    .sprocket-strip::before,
+    .sprocket-strip::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px, transparent 12px,
+        var(--black) 12px, var(--black) 22px
+      );
+    }
+
+    /* ─── NAVBAR ───────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: linear-gradient(180deg, rgba(10,8,6,0.97) 0%, rgba(10,8,6,0.0) 100%);
+      backdrop-filter: blur(2px);
+      transition: background 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(10,8,6,0.97);
+      border-bottom: 1px solid rgba(232,160,48,0.15);
+    }
+    .nav-logo {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+    .nav-logo span { color: var(--amber); }
+    .nav-links {
+      display: flex; gap: 32px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--amber); transition: color 0.2s; }
+    .nav-cta {
+      background: var(--amber);
+      color: var(--black);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px 22px;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .nav-cta:hover { background: var(--gold); transform: translateY(-1px); }
+
+    /* ─── HERO ─────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 120px 40px 80px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 60% 50%,
+        rgba(232,160,48,0.07) 0%,
+        rgba(10,8,6,0) 70%),
+        linear-gradient(135deg, #0a0806 0%, #120f0a 50%, #0a0806 100%);
+    }
+    /* Animated projector beam */
+    .projector-beam {
+      position: absolute;
+      top: 0; right: 120px;
+      width: 320px; height: 100%;
+      background: linear-gradient(180deg,
+        rgba(232,160,48,0.10) 0%,
+        rgba(232,160,48,0.03) 40%,
+        transparent 75%);
+      clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+      pointer-events: none;
+      animation: beam-flicker 8s ease-in-out infinite;
+    }
+    @keyframes beam-flicker {
+      0%,100% { opacity: 1; }
+      15%      { opacity: 0.85; }
+      16%      { opacity: 1; }
+      47%      { opacity: 0.92; }
+      48%      { opacity: 1; }
+      73%      { opacity: 0.88; }
+      74%      { opacity: 1; }
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 760px; }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 32px; height: 1px;
+      background: var(--amber);
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+      margin-bottom: 28px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--amber);
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.75;
+      margin-bottom: 48px;
+    }
+    .hero-sub strong { color: var(--cream); }
+
+    /* Live badge */
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1px solid rgba(200,56,42,0.3);
+      padding: 4px 10px;
+      border-radius: 2px;
+      margin-bottom: 16px;
+    }
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--amber);
+      color: var(--black);
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 16px 32px;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,160,48,0.3);
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 9px;
+      border: 1px solid rgba(240,232,216,0.2);
+      color: var(--cream);
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 15px 28px;
+      border-radius: 2px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Hero scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
+      animation: bounce-down 2s ease-in-out infinite;
+    }
+    .scroll-hint svg { opacity: 0.4; }
+    @keyframes bounce-down {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ─── TONIGHT'S SCREENINGS ─────────────────────────────── */
+    #tonight {
+      padding: 100px 40px;
+      background: var(--deep);
+      position: relative;
+    }
+    .section-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 56px;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .see-all {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid rgba(232,160,48,0.3);
+      padding-bottom: 2px;
+      white-space: nowrap;
+    }
+    .see-all:hover { color: var(--gold); }
+
+    /* Day tabs */
+    .day-tabs {
+      display: flex; gap: 0;
+      margin-bottom: 40px;
+      border-bottom: 1px solid rgba(240,232,216,0.08);
+    }
+    .day-tab {
+      padding: 10px 22px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      position: relative;
+      top: 1px;
+    }
+    .day-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+    .day-tab:hover:not(.active) { color: var(--cream); }
+
+    /* Screening cards grid */
+    .screenings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .screening-card {
+      background: var(--coal);
+      border: 1px solid rgba(240,232,216,0.06);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .screening-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232,160,48,0.25);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    .card-poster {
+      height: 200px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-poster-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+      filter: saturate(0.85);
+    }
+    .screening-card:hover .card-poster-img {
+      transform: scale(1.04);
+      filter: saturate(1);
+    }
+    /* Gradient overlay on poster */
+    .card-poster::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        transparent 40%, rgba(28,23,20,0.9) 100%);
+    }
+    /* Poster placeholder (CSS art) */
+    .poster-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .poster-p1 { background: linear-gradient(135deg, #1a0e0e 0%, #3d1a0e 50%, #0e1a2d 100%); }
+    .poster-p2 { background: linear-gradient(135deg, #0e1a0e 0%, #1a2d0e 50%, #2d1a0e 100%); }
+    .poster-p3 { background: linear-gradient(135deg, #0e0e2d 0%, #1a0e2d 50%, #2d0e1a 100%); }
+    .poster-p4 { background: linear-gradient(135deg, #1a1a0e 0%, #2d2d0e 50%, #0e1a1a 100%); }
+    .poster-icon {
+      font-size: 3rem;
+      opacity: 0.3;
+    }
+    .card-badge {
+      position: absolute; top: 12px; right: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 2px;
+      z-index: 1;
+    }
+    .badge-cult    { background: rgba(200,56,42,0.85); color: #fff; }
+    .badge-foreign { background: rgba(42,138,122,0.85); color: #fff; }
+    .badge-local   { background: rgba(232,160,48,0.9); color: var(--black); }
+    .badge-mystery { background: rgba(80,40,120,0.9); color: #fff; }
+
+    .card-seats {
+      position: absolute; bottom: 12px; left: 12px; z-index: 1;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .seats-bar {
+      width: 60px; height: 4px;
+      background: rgba(240,232,216,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .seats-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s ease;
+    }
+    .seats-fill.critical { background: var(--red); }
+    .seats-fill.low      { background: var(--amber); }
+    .seats-fill.ok       { background: var(--teal); }
+    .seats-text {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--cream);
+      opacity: 0.8;
+    }
+
+    .card-body { padding: 18px 20px 20px; }
+    .card-time {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .card-going {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .avatars {
+      display: flex;
+    }
+    .avatar {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--coal);
+      margin-left: -6px;
+      font-size: 0.55rem;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      color: var(--black);
+    }
+    .avatar:first-child { margin-left: 0; }
+    .av1 { background: #e07840; }
+    .av2 { background: #4070c0; }
+    .av3 { background: #40a070; }
+    .av4 { background: #c04070; }
+
+    .card-book {
+      display: block; width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      background: rgba(232,160,48,0.1);
+      border: 1px solid rgba(232,160,48,0.2);
+      border-radius: 2px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      transition: background 0.2s, color 0.2s;
+    }
+    .card-book:hover {
+      background: var(--amber);
+      color: var(--black);
+    }
+
+    /* ─── MYSTERY TUESDAY ──────────────────────────────────── */
+    #mystery {
+      padding: 100px 40px;
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+    }
+    .mystery-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 50%,
+        rgba(80,40,120,0.12) 0%, transparent 70%);
+    }
+    .mystery-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+    .mystery-reel {
+      font-size: 4rem;
+      margin-bottom: 24px;
+      display: inline-block;
+      animation: spin-slow 8s linear infinite;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .mystery-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+    }
+    .mystery-title em { color: #a060e0; font-style: italic; }
+    .mystery-desc {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.75;
+    }
+    .mystery-desc strong { color: var(--cream); }
+    .mystery-clues {
+      display: flex; justify-content: center; gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .clue-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(80,40,120,0.15);
+      border: 1px solid rgba(160,96,224,0.2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      color: #c090f0;
+    }
+    .mystery-countdown {
+      display: inline-flex; gap: 0;
+      margin-bottom: 40px;
+      border: 1px solid rgba(160,96,224,0.2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .countdown-unit {
+      padding: 20px 28px;
+      text-align: center;
+      border-right: 1px solid rgba(160,96,224,0.15);
+    }
+    .countdown-unit:last-child { border-right: none; }
+    .countdown-num {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #c090f0;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .countdown-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .btn-mystery {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #6030a0, #a060e0);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 18px 40px;
+      border-radius: 2px;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-mystery:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(160,96,224,0.35);
+    }
+
+    /* ─── FILM PASSPORT ────────────────────────────────────── */
+    #passport {
+      padding: 100px 40px;
+      background: var(--deep);
+    }
+    .passport-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .passport-card {
+      background: linear-gradient(145deg, #1c1508 0%, #2a1c0a 100%);
+      border: 1px solid rgba(232,160,48,0.25);
+      border-radius: 8px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,160,48,0.08);
+    }
+    .passport-card::before {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,160,48,0.08) 0%, transparent 70%);
+    }
+    .passport-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 28px;
+    }
+    .passport-logo {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .passport-level {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(232,160,48,0.12);
+      border: 1px solid rgba(232,160,48,0.25);
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: var(--amber);
+    }
+    .passport-name {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+    .passport-since {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    /* Stamp grid */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px dashed rgba(232,160,48,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      transition: transform 0.2s;
+      position: relative;
+    }
+    .stamp.filled {
+      border-style: solid;
+      border-color: rgba(232,160,48,0.35);
+      background: rgba(232,160,48,0.06);
+    }
+    .stamp.filled:hover { transform: scale(1.1); }
+    .stamp.empty { opacity: 0.25; }
+    .stamp.streak {
+      border-color: var(--amber);
+      background: rgba(232,160,48,0.15);
+      animation: stamp-glow 2s ease-in-out infinite;
+    }
+    @keyframes stamp-glow {
+      0%,100% { box-shadow: 0 0 0 rgba(232,160,48,0); }
+      50%      { box-shadow: 0 0 12px rgba(232,160,48,0.3); }
+    }
+    .stamp-tooltip {
+      display: none;
+      position: absolute; bottom: calc(100% + 6px); left: 50%;
+      transform: translateX(-50%);
+      background: var(--dim);
+      border: 1px solid rgba(232,160,48,0.2);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      white-space: nowrap;
+      color: var(--cream);
+      z-index: 10;
+    }
+    .stamp:hover .stamp-tooltip { display: block; }
+
+    /* Progress bar */
+    .progress-section { margin-bottom: 20px; }
+    .progress-header {
+      display: flex; justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: rgba(240,232,216,0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--amber), var(--gold));
+      position: relative;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute; right: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .passport-next {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-top: 16px;
+      border-top: 1px solid rgba(240,232,216,0.06);
+    }
+    .passport-next strong { color: var(--amber); }
+
+    /* Right side content */
+    .passport-info .section-label { margin-bottom: 12px; }
+    .passport-info .section-title { margin-bottom: 20px; }
+    .passport-info p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+    .tier-list { list-style: none; margin-bottom: 36px; }
+    .tier-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(240,232,216,0.05);
+    }
+    .tier-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .tier-bronze { background: rgba(150,80,30,0.2); }
+    .tier-silver { background: rgba(160,160,170,0.2); }
+    .tier-gold   { background: rgba(232,160,48,0.2); }
+    .tier-text { font-size: 0.88rem; }
+    .tier-name { font-weight: 600; color: var(--cream); display: block; }
+    .tier-perk { color: var(--muted); font-size: 0.78rem; }
+    .tier-visits {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ─── VOTE NEXT ─────────────────────────────────────────── */
+    #vote {
+      padding: 100px 40px;
+      background: var(--black);
+    }
+    .vote-inner { max-width: 900px; margin: 0 auto; }
+    .vote-header { text-align: center; margin-bottom: 56px; }
+    .vote-header p { color: var(--muted); margin-top: 12px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .vote-card {
+      background: var(--coal);
+      border: 1px solid rgba(240,232,216,0.06);
+      border-radius: 4px;
+      padding: 24px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .vote-card:hover { border-color: rgba(232,160,48,0.2); transform: translateY(-2px); }
+    .vote-card.voted {
+      border-color: rgba(232,160,48,0.4);
+      background: rgba(232,160,48,0.04);
+    }
+    .vote-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--cream);
+    }
+    .vote-card-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
+    .vote-bar-wrap {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .vote-bar {
+      flex: 1; height: 6px;
+      background: rgba(240,232,216,0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .vote-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--gold));
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    .vote-pct {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--amber);
+      min-width: 34px;
+      text-align: right;
+    }
+    .vote-count { font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+    .vote-check {
+      position: absolute; top: 16px; right: 16px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      display: none;
+    }
+    .vote-card.voted .vote-check { display: flex; }
+
+    .vote-cta { text-align: center; margin-top: 40px; }
+    .vote-cta p { font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+
+    /* ─── SOCIAL PROOF ──────────────────────────────────────── */
+    #community {
+      padding: 100px 40px;
+      background: var(--deep);
+    }
+    .community-inner { max-width: 1100px; margin: 0 auto; }
+    .community-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .review-card {
+      background: var(--coal);
+      border: 1px solid rgba(240,232,216,0.06);
+      border-radius: 4px;
+      padding: 28px;
+    }
+    .review-stars { color: var(--amber); font-size: 0.85rem; margin-bottom: 12px; }
+    .review-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--cream);
+      margin-bottom: 20px;
+    }
+    .review-author { display: flex; align-items: center; gap: 12px; }
+    .review-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--black);
+    }
+    .review-name { font-weight: 600; font-size: 0.88rem; color: var(--cream); }
+    .review-sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* Stats bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(240,232,216,0.06);
+      margin-top: 56px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .stat-item {
+      background: var(--coal);
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--amber);
+      line-height: 1;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+
+    /* ─── EPIC MISSION ──────────────────────────────────────── */
+    #mission {
+      padding: 120px 40px;
+      background: var(--black);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .mission-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 100% 60% at 50% 100%,
+        rgba(232,160,48,0.05) 0%, transparent 70%);
+    }
+    .mission-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .mission-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1.25;
+      color: var(--cream);
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+    .mission-quote em { color: var(--amber); font-style: normal; }
+    .mission-body {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 580px;
+      margin: 0 auto 48px;
+    }
+
+    /* ─── NEWSLETTER / HABIT CTA ────────────────────────────── */
+    #habit {
+      padding: 80px 40px;
+      background: linear-gradient(135deg, #1c1508 0%, #0a0806 100%);
+      border-top: 1px solid rgba(232,160,48,0.1);
+    }
+    .habit-inner {
+      max-width: 620px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .habit-inner .section-title { margin-bottom: 12px; }
+    .habit-inner p { color: var(--muted); margin-bottom: 32px; }
+    .habit-form {
+      display: flex; gap: 0;
+      max-width: 460px;
+      margin: 0 auto 16px;
+    }
+    .habit-form input {
+      flex: 1;
+      background: rgba(240,232,216,0.05);
+      border: 1px solid rgba(240,232,216,0.12);
+      border-right: none;
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      color: var(--cream);
+      outline: none;
+      border-radius: 2px 0 0 2px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .habit-form input::placeholder { color: var(--muted); }
+    .habit-form input:focus { border-color: rgba(232,160,48,0.35); }
+    .habit-form button {
+      background: var(--amber);
+      color: var(--black);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 0 2px 2px 0;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .habit-form button:hover { background: var(--gold); }
+    .habit-note { font-size: 0.75rem; color: var(--muted); }
+
+    /* ─── FOOTER ────────────────────────────────────────────── */
+    footer {
+      background: var(--deep);
+      border-top: 1px solid rgba(240,232,216,0.06);
+      padding: 60px 40px 40px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand { }
+    .footer-logo {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 12px;
+    }
+    .footer-logo span { color: var(--amber); }
+    .footer-tagline { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+    .footer-col h4 {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 16px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a { font-size: 0.85rem; color: var(--muted); }
+    .footer-col a:hover { color: var(--cream); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 32px;
+      border-top: 1px solid rgba(240,232,216,0.06);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ─── SCROLL REVEAL ─────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── TOAST NOTIFICATION ────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 32px; right: 32px; z-index: 2000;
+      background: var(--coal);
+      border: 1px solid rgba(232,160,48,0.3);
+      border-left: 3px solid var(--amber);
+      padding: 14px 20px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--cream);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 320px;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-title { font-weight: 600; color: var(--amber); margin-bottom: 2px; }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      #hero { padding: 100px 24px 60px; }
+      #tonight, #mystery, #passport, #vote, #community, #mission, #habit { padding: 72px 24px; }
+      .passport-layout { grid-template-columns: 1fr; gap: 40px; }
+      .community-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    }
+    @media (max-width: 600px) {
+      .hero-title { font-size: 2.8rem; }
+      .screenings-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .vote-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── FILM STRIP TOP ───────────────────────────────────────── -->
+<div class="sprocket-strip" aria-hidden="true"></div>
+
+<!-- ─── NAV ─────────────────────────────────────────────────── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Flicker <span>&</span> Frame</a>
+  <div class="nav-links">
+    <a href="#tonight">Tonight</a>
+    <a href="#mystery">Mystery</a>
+    <a href="#passport">Passport</a>
+    <a href="#vote">Vote</a>
+    <a href="#community">Community</a>
+  </div>
+  <a href="#tonight" class="nav-cta">Book Tickets</a>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="projector-beam" aria-hidden="true"></div>
+  <div class="hero-content">
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      Doors open 7:30 pm — Galway City Centre
+    </div>
+    <div class="hero-eyebrow">Independent Cinema Since 1998</div>
+    <h1 class="hero-title">
+      Some films<br/>deserve<br/><em>the dark.</em>
+    </h1>
+    <p class="hero-sub">
+      Cult classics. Foreign masterpieces. Galway's own short films.
+      <strong>Flicker &amp; Frame</strong> is the cinema that rewards curiosity —
+      any night of the week.
+    </p>
+    <div class="hero-actions">
+      <a href="#tonight" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 5.5l5 2.5-5 2.5V5.5z" fill="currentColor"/></svg>
+        See Tonight's Films
+      </a>
+      <a href="#mystery" class="btn-secondary">
+        ✦ Mystery Tuesday
+      </a>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    scroll
+  </div>
+</section>
+
+<!-- ─── TONIGHT'S SCREENINGS ─────────────────────────────────── -->
+<section id="tonight">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">What's On</div>
+        <h2 class="section-title">Tonight's Screenings</h2>
+      </div>
+      <a href="#" class="see-all">Full Schedule →</a>
+    </div>
+
+    <div class="day-tabs reveal">
+      <button class="day-tab active" onclick="switchDay(this,'tue')">Tue, 1 Apr</button>
+      <button class="day-tab" onclick="switchDay(this,'wed')">Wed, 2 Apr</button>
+      <button class="day-tab" onclick="switchDay(this,'thu')">Thu, 3 Apr</button>
+      <button class="day-tab" onclick="switchDay(this,'fri')">Fri, 4 Apr</button>
+      <button class="day-tab" onclick="switchDay(this,'sat')">Sat, 5 Apr</button>
+    </div>
+
+    <!-- Tuesday screenings -->
+    <div id="day-tue" class="screenings-grid">
+
+      <article class="screening-card reveal reveal-delay-1" onclick="bookTicket(this, 'Blossoms in the Dust')">
+        <div class="card-poster poster-placeholder poster-p1">
+          <span class="poster-icon">🎬</span>
+          <span class="card-badge badge-foreign">Foreign</span>
+          <div class="card-seats">
+            <div class="seats-bar"><div class="seats-fill ok" style="width:72%"></div></div>
+            <span class="seats-text">20 seats left</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 7:30 PM · 112 min</div>
+          <div class="card-title">Blossoms in the Dust</div>
+          <div class="card-meta">Taiwanese Drama · 1983 · Subtitled</div>
+          <div class="card-going">
+            <div class="avatars">
+              <div class="avatar av1">S</div>
+              <div class="avatar av2">M</div>
+              <div class="avatar av3">R</div>
+            </div>
+            <span>14 people going tonight</span>
+          </div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+
+      <article class="screening-card reveal reveal-delay-2" onclick="bookTicket(this, 'Eraserhead')">
+        <div class="card-poster poster-placeholder poster-p3">
+          <span class="poster-icon">🎭</span>
+          <span class="card-badge badge-cult">Cult Classic</span>
+          <div class="card-seats">
+            <div class="seats-bar"><div class="seats-fill low" style="width:88%"></div></div>
+            <span class="seats-text">Only 5 left!</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 9:15 PM · 89 min</div>
+          <div class="card-title">Eraserhead</div>
+          <div class="card-meta">Lynch · USA · 1977 · 35mm Print</div>
+          <div class="card-going">
+            <div class="avatars">
+              <div class="avatar av1">K</div>
+              <div class="avatar av4">P</div>
+              <div class="avatar av2">D</div>
+              <div class="avatar av3">E</div>
+            </div>
+            <span>31 people going tonight</span>
+          </div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+
+      <!-- Mystery screening card -->
+      <article class="screening-card reveal reveal-delay-3" onclick="showMysteryInfo()" style="border-color:rgba(160,96,224,0.25);">
+        <div class="card-poster poster-placeholder" style="background:linear-gradient(135deg,#180820,#100028,#200018);">
+          <span class="poster-icon">🎲</span>
+          <span class="card-badge badge-mystery">Mystery</span>
+          <div class="card-seats">
+            <div class="seats-bar"><div class="seats-fill critical" style="width:95%"></div></div>
+            <span class="seats-text">3 seats left</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-time" style="color:#a060e0;">⏱ 8:00 PM · ??? min</div>
+          <div class="card-title">Mystery Screening</div>
+          <div class="card-meta">Genre unknown · Film revealed at door</div>
+          <div class="card-going">
+            <div class="avatars">
+              <div class="avatar av2">L</div>
+              <div class="avatar av3">C</div>
+              <div class="avatar av1">N</div>
+              <div class="avatar av4">T</div>
+            </div>
+            <span>42 brave souls signed up</span>
+          </div>
+          <button class="card-book" style="color:#a060e0;border-color:rgba(160,96,224,0.3);">I'm In — Surprise Me</button>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Wed / Thu / Fri / Sat placeholders (hidden) -->
+    <div id="day-wed" class="screenings-grid" style="display:none;">
+      <article class="screening-card" onclick="bookTicket(this, 'The Seventh Seal')">
+        <div class="card-poster poster-placeholder poster-p2">
+          <span class="poster-icon">♟️</span>
+          <span class="card-badge badge-foreign">Foreign</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill ok" style="width:45%"></div></div><span class="seats-text">33 seats left</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 7:00 PM · 96 min</div>
+          <div class="card-title">The Seventh Seal</div>
+          <div class="card-meta">Bergman · Sweden · 1957 · Subtitled</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av3">A</div><div class="avatar av1">B</div></div><span>8 people going</span></div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+      <article class="screening-card" onclick="bookTicket(this, 'Galway Shorts Night')">
+        <div class="card-poster poster-placeholder poster-p4">
+          <span class="poster-icon">🏙️</span>
+          <span class="card-badge badge-local">Local Shorts</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill low" style="width:82%"></div></div><span class="seats-text">10 seats left</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 9:00 PM · 75 min total</div>
+          <div class="card-title">Galway Shorts Night Vol. 7</div>
+          <div class="card-meta">Local Films · Q&A with filmmakers</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av1">F</div><div class="avatar av2">G</div><div class="avatar av4">H</div></div><span>22 people going</span></div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+    </div>
+    <div id="day-thu" class="screenings-grid" style="display:none;">
+      <article class="screening-card" onclick="bookTicket(this, 'Stalker')">
+        <div class="card-poster poster-placeholder poster-p1">
+          <span class="poster-icon">🌿</span>
+          <span class="card-badge badge-foreign">Foreign</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill ok" style="width:60%"></div></div><span class="seats-text">24 seats left</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 7:30 PM · 163 min</div>
+          <div class="card-title">Stalker</div>
+          <div class="card-meta">Tarkovsky · USSR · 1979 · Subtitled</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av2">J</div><div class="avatar av4">K</div></div><span>11 people going</span></div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+    </div>
+    <div id="day-fri" class="screenings-grid" style="display:none;">
+      <article class="screening-card" onclick="bookTicket(this, 'Withnail and I')">
+        <div class="card-poster poster-placeholder poster-p3">
+          <span class="poster-icon">🥃</span>
+          <span class="card-badge badge-cult">Cult Classic</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill critical" style="width:97%"></div></div><span class="seats-text">2 seats left</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 8:00 PM · 107 min</div>
+          <div class="card-title">Withnail and I</div>
+          <div class="card-meta">Robinson · UK · 1987 · 35mm</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av1">L</div><div class="avatar av2">M</div><div class="avatar av3">N</div><div class="avatar av4">O</div></div><span>56 going — almost sold out!</span></div>
+          <button class="card-book">Grab Last Seats</button>
+        </div>
+      </article>
+      <article class="screening-card" onclick="bookTicket(this, 'Amélie')">
+        <div class="card-poster poster-placeholder poster-p4">
+          <span class="poster-icon">🌸</span>
+          <span class="card-badge badge-foreign">Foreign</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill critical" style="width:93%"></div></div><span class="seats-text">5 seats left</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 10:00 PM · 122 min</div>
+          <div class="card-title">Amélie</div>
+          <div class="card-meta">Jeunet · France · 2001 · Subtitled</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av1">P</div><div class="avatar av2">Q</div></div><span>48 people going</span></div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+    </div>
+    <div id="day-sat" class="screenings-grid" style="display:none;">
+      <article class="screening-card" onclick="bookTicket(this, 'The Room')">
+        <div class="card-poster poster-placeholder poster-p1">
+          <span class="poster-icon">🌹</span>
+          <span class="card-badge badge-cult">Cult Classic</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill critical" style="width:100%"></div></div><span class="seats-text">SOLD OUT</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 7:00 PM · 99 min</div>
+          <div class="card-title">The Room</div>
+          <div class="card-meta">Tommy Wiseau · 2003 · Spoons Provided</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av1">R</div><div class="avatar av2">S</div><div class="avatar av3">T</div></div><span>Sold out — join waitlist</span></div>
+          <button class="card-book" style="opacity:0.5;pointer-events:none;">Sold Out</button>
+        </div>
+      </article>
+      <article class="screening-card" onclick="bookTicket(this, 'Princess Mononoke')">
+        <div class="card-poster poster-placeholder poster-p2">
+          <span class="poster-icon">🐺</span>
+          <span class="card-badge badge-foreign">Foreign</span>
+          <div class="card-seats"><div class="seats-bar"><div class="seats-fill critical" style="width:96%"></div></div><span class="seats-text">4 seats left</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-time">⏱ 9:30 PM · 134 min</div>
+          <div class="card-title">Princess Mononoke</div>
+          <div class="card-meta">Miyazaki · Japan · 1997 · Subtitled</div>
+          <div class="card-going"><div class="avatars"><div class="avatar av3">U</div><div class="avatar av4">V</div><div class="avatar av1">W</div></div><span>62 people going</span></div>
+          <button class="card-book">Reserve My Seat</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MYSTERY TUESDAY ──────────────────────────────────────── -->
+<section id="mystery">
+  <div class="mystery-bg"></div>
+  <div class="mystery-inner">
+    <div class="mystery-reel">🎡</div>
+    <div class="section-label reveal" style="text-align:center;color:#a060e0;">Core Drive 7 · Unpredictability</div>
+    <h2 class="mystery-title reveal">
+      Tuesday is<br/><em>Mystery Night.</em>
+    </h2>
+    <p class="mystery-desc reveal">
+      Every Tuesday, we screen a film you won't know until you sit down.
+      <strong>You get three clues.</strong> The rest is cinema magic.
+      It's our most talked-about night — and it sells out first.
+    </p>
+    <div class="mystery-clues reveal">
+      <div class="clue-chip">🎨 Clue 1: A colour</div>
+      <div class="clue-chip">🌍 Clue 2: A country</div>
+      <div class="clue-chip">🎭 Clue 3: A mood</div>
+    </div>
+
+    <!-- This week's clues -->
+    <div class="reveal" style="background:rgba(80,40,120,0.12);border:1px solid rgba(160,96,224,0.2);border-radius:6px;padding:28px;margin-bottom:40px;max-width:500px;margin-left:auto;margin-right:auto;">
+      <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:#a060e0;margin-bottom:16px;">This Tuesday's Clues</div>
+      <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-size:2rem;margin-bottom:6px;">🟡</div>
+          <div style="font-size:0.78rem;color:var(--cream);">Golden</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:2rem;margin-bottom:6px;">🗾</div>
+          <div style="font-size:0.78rem;color:var(--cream);">East Asia</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:2rem;margin-bottom:6px;">🌊</div>
+          <div style="font-size:0.78rem;color:var(--cream);">Bittersweet</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mystery-countdown reveal" id="countdown">
+      <div class="countdown-unit">
+        <span class="countdown-num" id="c-hours">08</span>
+        <span class="countdown-label">Hours</span>
+      </div>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="c-mins">23</span>
+        <span class="countdown-label">Mins</span>
+      </div>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="c-secs">41</span>
+        <span class="countdown-label">Secs</span>
+      </div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.12em;color:var(--muted);margin-bottom:36px;display:block;">Until tonight's Mystery Screening doors open</div>
+
+    <a href="#" class="btn-mystery reveal" onclick="bookMystery(event)">
+      🎲 Claim One of the Last 3 Seats
+    </a>
+    <p style="font-size:0.75rem;color:var(--muted);margin-top:14px;">€9 · No refunds — that's part of the deal.</p>
+  </div>
+</section>
+
+<!-- ─── FILM PASSPORT ─────────────────────────────────────────── -->
+<section id="passport">
+  <div class="passport-layout">
+    <!-- Passport card (CD2 + CD4) -->
+    <div class="passport-card reveal">
+      <div class="passport-header">
+        <div>
+          <div class="passport-logo">✦ Flicker &amp; Frame</div>
+          <div style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-top:3px;">Film Passport</div>
+        </div>
+        <div class="passport-level">🥈 Silver Reel</div>
+      </div>
+      <div class="passport-name">Your Name Here</div>
+      <div class="passport-since">Member since March 2024 · 18 films watched</div>
+
+      <!-- Stamp grid — showing 18/28 filled -->
+      <div class="stamp-grid" id="stampGrid">
+        <!-- Stamps rendered by JS -->
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>Progress to Gold Reel</span>
+          <span style="color:var(--amber);">18 / 25 films</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="passport-next">
+        Watch <strong>7 more films</strong> to unlock <strong>Gold Reel</strong> — includes a free guest ticket and priority booking for premieres.
+        <div style="margin-top:8px;font-family:var(--font-mono);font-size:0.62rem;color:var(--red);">
+          ⚠ Your Tuesday streak resets in 5 days — catch a film this week!
+        </div>
+      </div>
+    </div>
+
+    <!-- Info side -->
+    <div class="passport-info">
+      <div class="section-label">Loyalty Programme</div>
+      <h2 class="section-title reveal">Your Film<br/>Passport</h2>
+      <p class="reveal">Every screening earns a stamp. Every stamp builds your story. Watch on any weekday and earn <strong style="color:var(--amber);">double stamps</strong> — because Tuesday films are just as worthy as Saturday ones.</p>
+      <ul class="tier-list reveal">
+        <li class="tier-item">
+          <div class="tier-icon tier-bronze">🥉</div>
+          <div class="tier-text">
+            <span class="tier-name">Bronze Reel</span>
+            <span class="tier-perk">Free popcorn on your birthday</span>
+          </div>
+          <span class="tier-visits">0–10 films</span>
+        </li>
+        <li class="tier-item">
+          <div class="tier-icon tier-silver">🥈</div>
+          <div class="tier-text">
+            <span class="tier-name">Silver Reel</span>
+            <span class="tier-perk">Priority booking · 10% off drinks</span>
+          </div>
+          <span class="tier-visits">11–24 films</span>
+        </li>
+        <li class="tier-item">
+          <div class="tier-icon tier-gold">🥇</div>
+          <div class="tier-text">
+            <span class="tier-name">Gold Reel</span>
+            <span class="tier-perk">Free guest ticket · Premiere invites</span>
+          </div>
+          <span class="tier-visits">25+ films</span>
+        </li>
+      </ul>
+      <a href="#" class="btn-primary reveal" onclick="signupPassport(event)">
+        Start Your Passport — Free
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── VOTE NEXT ──────────────────────────────────────────────── -->
+<section id="vote">
+  <div class="vote-inner">
+    <div class="vote-header reveal">
+      <div class="section-label">Core Drive 3 · Empowerment</div>
+      <h2 class="section-title">You Decide<br/>What We Screen Next</h2>
+      <p>Vote for the film you want to see. Top film each month gets a full run. Results update live.</p>
+    </div>
+    <div class="vote-grid" id="voteGrid">
+      <!-- Vote cards rendered by JS -->
+    </div>
+    <div class="vote-cta">
+      <a href="#" class="btn-primary" onclick="submitVote(event)">Cast My Vote</a>
+      <p>Results update live · 847 votes cast this month</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── COMMUNITY ─────────────────────────────────────────────── -->
+<section id="community">
+  <div class="community-inner">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">Core Drive 5 · Social Influence</div>
+        <h2 class="section-title">The Flicker Community</h2>
+      </div>
+    </div>
+
+    <div class="stats-bar reveal">
+      <div class="stat-item">
+        <span class="stat-num" data-target="4200">0</span>
+        <div class="stat-label">Film Passport holders</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="312">0</span>
+        <div class="stat-label">Films screened this year</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="89">0</span>
+        <div class="stat-label">Local short films shown</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="26">0</span>
+        <div class="stat-label">Years of independent cinema</div>
+      </div>
+    </div>
+
+    <div class="community-grid" style="margin-top:56px;">
+      <div class="review-card reveal reveal-delay-1">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"I used to come only on Saturdays. Then Mystery Tuesday destroyed my sleep schedule in the best possible way. I've been every Tuesday for three months."</div>
+        <div class="review-author">
+          <div class="review-avatar av1">S</div>
+          <div>
+            <div class="review-name">Siobhán M.</div>
+            <div class="review-sub">Gold Reel · 34 films this year</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card reveal reveal-delay-2">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"No streaming service has ever made me feel like I discovered something. Flicker does it every time. The Stalker screening on a rainy Thursday was transcendent."</div>
+        <div class="review-author">
+          <div class="review-avatar av2">C</div>
+          <div>
+            <div class="review-name">Ciarán O'B.</div>
+            <div class="review-sub">Silver Reel · 19 films this year</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card reveal reveal-delay-3">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"My short film screened here in February. The audience gave us a standing ovation. There is no algorithm that can give you that."</div>
+        <div class="review-author">
+          <div class="review-avatar av3">F</div>
+          <div>
+            <div class="review-name">Fiona K.</div>
+            <div class="review-sub">Local Filmmaker · Gold Reel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MISSION ────────────────────────────────────────────────── -->
+<section id="mission">
+  <div class="mission-bg"></div>
+  <div class="mission-inner">
+    <div class="section-label reveal" style="display:inline-block;margin-bottom:24px;">Core Drive 1 · Epic Meaning</div>
+    <blockquote class="mission-quote reveal">
+      "Every empty seat on a Tuesday is a story<br/>
+      <em>nobody told.</em>"
+    </blockquote>
+    <p class="mission-body reveal">
+      Streaming knows your taste. We want to <strong>expand</strong> it.
+      Flicker &amp; Frame exists because some films were never meant
+      for a phone screen, a bright room, or a Tuesday you weren't paying
+      attention to. Every night you choose us over the sofa, you keep
+      independent cinema alive in Galway.
+    </p>
+    <a href="#tonight" class="btn-primary reveal">Choose a Film Tonight</a>
+  </div>
+</section>
+
+<!-- ─── HABIT / NEWSLETTER ─────────────────────────────────────── -->
+<section id="habit">
+  <div class="habit-inner">
+    <div class="section-label" style="display:inline-block;margin-bottom:12px;">Never Miss a Screening</div>
+    <h2 class="section-title reveal">Get "What's On Tonight"<br/>Every Day at 4 pm</h2>
+    <p class="reveal">A short daily text or email — tonight's films, remaining seats, and Mystery clues if it's Tuesday. No newsletters. No noise. Just cinema.</p>
+    <div class="habit-form reveal">
+      <input type="email" placeholder="your@email.com" id="emailInput" />
+      <button onclick="subscribeHabit(event)">Notify Me Daily</button>
+    </div>
+    <div class="habit-note reveal">Join 2,400+ regulars · Unsubscribe any time · We don't do spam</div>
+  </div>
+</section>
+
+<!-- ─── FILM STRIP BOTTOM ──────────────────────────────────────── -->
+<div class="sprocket-strip" aria-hidden="true"></div>
+
+<!-- ─── FOOTER ────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">Flicker <span>&</span> Frame</div>
+      <p class="footer-tagline">Independent cinema in the heart of Galway.<br/>Cult classics, foreign films, and the stories Galway tells about itself.</p>
+      <div style="margin-top:20px;display:flex;gap:16px;">
+        <a href="#" style="color:var(--muted);font-size:0.8rem;" title="Instagram">📷 Instagram</a>
+        <a href="#" style="color:var(--muted);font-size:0.8rem;" title="Letterboxd">🎞️ Letterboxd</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Cinema</h4>
+      <ul>
+        <li><a href="#">What's On Tonight</a></li>
+        <li><a href="#">Full Schedule</a></li>
+        <li><a href="#">Mystery Tuesday</a></li>
+        <li><a href="#">Galway Shorts Night</a></li>
+        <li><a href="#">Private Hire</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Community</h4>
+      <ul>
+        <li><a href="#">Film Passport</a></li>
+        <li><a href="#">Vote Next Screening</a></li>
+        <li><a href="#">Submit Your Short Film</a></li>
+        <li><a href="#">Gift a Ticket</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Visit</h4>
+      <ul>
+        <li><a href="#">8 Abbeygate St, Galway</a></li>
+        <li><a href="#">Doors open 7:00 pm</a></li>
+        <li><a href="#">hello@flickerframe.ie</a></li>
+        <li><a href="#">+353 91 555 000</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Flicker &amp; Frame. Keeping the projector warm since 1998.</span>
+    <span>Built with the <a href="#" style="color:var(--amber);">Octalysis Framework</a> — all 8 core drives.</span>
+  </div>
+</footer>
+
+<!-- ─── TOAST ─────────────────────────────────────────────────── -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toast-title">Seat Reserved!</div>
+  <div id="toast-body">Your seat is held for 10 minutes.</div>
+</div>
+
+<!-- ─── JAVASCRIPT ────────────────────────────────────────────── -->
+<script>
+  /* ── Navbar scroll ───────────────────────────────────────── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ── Scroll reveal ───────────────────────────────────────── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── Day tabs ────────────────────────────────────────────── */
+  const days = ['tue','wed','thu','fri','sat'];
+  function switchDay(btn, day) {
+    document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    days.forEach(d => {
+      const el = document.getElementById('day-'+d);
+      if(el) el.style.display = d === day ? 'grid' : 'none';
+    });
+  }
+
+  /* ── Stamp grid ──────────────────────────────────────────── */
+  const stampData = [
+    {filled:true,  emoji:'🎬', tip:'Eraserhead · Jan 14'},
+    {filled:true,  emoji:'🌸', tip:'Amélie · Jan 21'},
+    {filled:true,  emoji:'♟️', tip:'Seventh Seal · Jan 28'},
+    {filled:true,  emoji:'🌿', tip:'Stalker · Feb 4'},
+    {filled:true,  emoji:'🎭', tip:'Persona · Feb 11'},
+    {filled:true,  emoji:'🏙️', tip:'Galway Shorts Vol.6 · Feb 18'},
+    {filled:true,  emoji:'🌊', tip:'Blue · Feb 25'},
+    {filled:true,  emoji:'🎲', tip:'Mystery Tuesday · Mar 4'},
+    {filled:true,  emoji:'🎻', tip:'Amarcord · Mar 11'},
+    {filled:true,  emoji:'🐺', tip:'Mononoke · Mar 18'},
+    {filled:true,  emoji:'🌹', tip:'The Room · Mar 22'},
+    {filled:true,  emoji:'🔥', tip:'Ran · Mar 25'},
+    {filled:true,  emoji:'🎪', tip:'8½ · Mar 27'},
+    {filled:true,  emoji:'🌟', tip:'Bicycle Thieves · Mar 28'},
+    {filled:true,  emoji:'🎡', tip:'Mystery Tuesday · Mar 29'},
+    {filled:true,  emoji:'🎠', tip:'Yojimbo · Mar 30'},
+    {filled:true,  emoji:'🎯', tip:'Last night\'s film · Mar 31', streak:true},
+    {filled:true,  emoji:'🏆', tip:'Streak bonus stamp', streak:true},
+    {filled:false, emoji:'⬜', tip:'Film #19'},
+    {filled:false, emoji:'⬜', tip:'Film #20'},
+    {filled:false, emoji:'⬜', tip:'Film #21'},
+    {filled:false, emoji:'⬜', tip:'Film #22'},
+    {filled:false, emoji:'⬜', tip:'Film #23'},
+    {filled:false, emoji:'⬜', tip:'Film #24'},
+    {filled:false, emoji:'⭐', tip:'Gold Reel — 25th film!'},
+  ];
+  const grid = document.getElementById('stampGrid');
+  stampData.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'stamp ' + (s.filled ? (s.streak ? 'streak' : 'filled') : 'empty');
+    el.innerHTML = `${s.filled ? s.emoji : '·'}<span class="stamp-tooltip">${s.tip}</span>`;
+    grid.appendChild(el);
+  });
+  // Animate progress bar
+  setTimeout(() => {
+    const fill = document.getElementById('progressFill');
+    if(fill) fill.style.width = '72%';
+  }, 800);
+
+  /* ── Vote cards ──────────────────────────────────────────── */
+  const films = [
+    {title:'2001: A Space Odyssey', meta:'Kubrick · UK · 1968', votes:284, pct:33},
+    {title:'Tokyo Story',           meta:'Ozu · Japan · 1953',  votes:241, pct:28},
+    {title:'In the Mood for Love',  meta:'WKW · HK · 2000',     votes:198, pct:23},
+    {title:'Jeanne Dielman',        meta:'Akerman · Belgium · 1975', votes:124, pct:14},
+  ];
+  let hasVoted = false;
+  let votedIndex = -1;
+  const voteGrid = document.getElementById('voteGrid');
+  films.forEach((f, i) => {
+    const card = document.createElement('div');
+    card.className = 'vote-card';
+    card.id = 'vote-card-'+i;
+    card.innerHTML = `
+      <div class="vote-check">✓</div>
+      <div class="vote-card-title">${f.title}</div>
+      <div class="vote-card-meta">${f.meta}</div>
+      <div class="vote-bar-wrap">
+        <div class="vote-bar"><div class="vote-fill" style="width:0%" id="vfill-${i}"></div></div>
+        <div class="vote-pct" id="vpct-${i}">-</div>
+      </div>
+      <div class="vote-count" id="vcount-${i}">${f.votes} votes</div>
+    `;
+    card.addEventListener('click', () => selectVote(i));
+    voteGrid.appendChild(card);
+  });
+  // Animate bars in
+  setTimeout(() => {
+    films.forEach((f,i) => {
+      const fill = document.getElementById('vfill-'+i);
+      const pct  = document.getElementById('vpct-'+i);
+      if(fill) fill.style.width = f.pct+'%';
+      if(pct)  pct.textContent = f.pct+'%';
+    });
+  }, 600);
+  function selectVote(i) {
+    votedIndex = i;
+    films.forEach((_,j) => {
+      const card = document.getElementById('vote-card-'+j);
+      card.classList.toggle('voted', j===i);
+    });
+  }
+  function submitVote(e) {
+    e.preventDefault();
+    if(votedIndex < 0) { showToast('Pick a Film','Click a film card to cast your vote.'); return; }
+    const f = films[votedIndex];
+    f.votes++; f.pct = Math.min(f.pct+1, 99);
+    document.getElementById('vcount-'+votedIndex).textContent = f.votes+' votes';
+    document.getElementById('vfill-'+votedIndex).style.width = f.pct+'%';
+    document.getElementById('vpct-'+votedIndex).textContent = f.pct+'%';
+    showToast('Vote Cast! 🎬', `You voted for "${f.title}". Results update live.`);
+  }
+
+  /* ── Countdown ───────────────────────────────────────────── */
+  function updateCountdown() {
+    const now   = new Date();
+    const target = new Date();
+    target.setHours(20, 0, 0, 0); // 8pm
+    if(now > target) target.setDate(target.getDate()+7);
+    const diff = target - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const pad = n => String(n).padStart(2,'0');
+    const hEl = document.getElementById('c-hours');
+    const mEl = document.getElementById('c-mins');
+    const sEl = document.getElementById('c-secs');
+    if(hEl) hEl.textContent = pad(h);
+    if(mEl) mEl.textContent = pad(m);
+    if(sEl) sEl.textContent = pad(s);
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  /* ── Toast ───────────────────────────────────────────────── */
+  function showToast(title, body) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-body').textContent  = body;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  /* ── Interactions ────────────────────────────────────────── */
+  function bookTicket(card, title) {
+    if(card.querySelector('.card-book')?.style.pointerEvents === 'none') return;
+    showToast('Seat Reserved! 🎬', `"${title}" — held for 10 mins. Complete payment to confirm.`);
+  }
+  function bookMystery(e) {
+    e.preventDefault();
+    showToast('Mystery Seat Claimed! 🎲', 'One of 3 last seats is yours. Check your email for payment link.');
+  }
+  function showMysteryInfo() {
+    document.getElementById('mystery').scrollIntoView({behavior:'smooth'});
+  }
+  function signupPassport(e) {
+    e.preventDefault();
+    showToast('Passport Created! ✦', 'Check your email to activate your Film Passport. First stamp: tonight.');
+  }
+  function subscribeHabit(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value;
+    if(!email || !email.includes('@')) { showToast('Invalid Email','Please enter a valid email address.'); return; }
+    showToast('You\'re In! 🎬', 'Daily "What\'s On Tonight" starts tomorrow at 4 pm.');
+    document.getElementById('emailInput').value = '';
+  }
+
+  /* ── Animated counters ───────────────────────────────────── */
+  const counters = document.querySelectorAll('[data-target]');
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        const target = parseInt(e.target.dataset.target);
+        let current = 0;
+        const step = target / 60;
+        const interval = setInterval(() => {
+          current = Math.min(current + step, target);
+          e.target.textContent = Math.floor(current).toLocaleString();
+          if(current >= target) { clearInterval(interval); e.target.textContent = target.toLocaleString(); }
+        }, 25);
+        countObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  counters.forEach(c => countObserver.observe(c));
+</script>
+</body>
+</html>
